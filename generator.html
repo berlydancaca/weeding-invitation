@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FBF8F1" />
+  <meta name="color-scheme" content="light" />
+
+  <title>Generator Undangan — Khoirunnisa &amp; Berly</title>
+  <meta name="description" content="Buat link undangan personal untuk setiap tamu pernikahan Khoirunnisa &amp; Berly." />
+  <meta name="robots" content="noindex, nofollow" />
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2352604B'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='25' fill='%23FBF8F1' text-anchor='middle' letter-spacing='-0.5'%3EK%26amp%3BB%3C/text%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = { corePlugins: { preflight: false } };
+  </script>
+
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+
+<body class="gen-body">
+
+  <div class="grain" aria-hidden="true"></div>
+
+  <main class="gen">
+    <header class="gen__head">
+      <a class="gen__back" href="index.html">
+        <svg width="14" height="14" aria-hidden="true" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 6l-6 6 6 6"/>
+        </svg>
+        Kembali ke Undangan
+      </a>
+
+      <span class="eyebrow">Admin Tool</span>
+      <h1 class="title">Generator Undangan</h1>
+      <p class="lead mt-md">
+        Buat link undangan personal untuk setiap tamu. Nama tamu akan otomatis
+        tampil di halaman sampul undangan.
+      </p>
+    </header>
+
+    <!-- Form -->
+    <section class="panel gen__panel" aria-labelledby="genFormTitle">
+      <h2 class="title title--sm" id="genFormTitle">Detail Tamu</h2>
+      <div class="divider divider--left" aria-hidden="true"></div>
+
+      <form id="genForm" novalidate autocomplete="off">
+        <div class="field" id="field-guest">
+          <label for="genName">Nama Tamu</label>
+          <input class="input" type="text" id="genName" name="name" maxlength="80"
+                 placeholder="Contoh: Pak Budi" autocomplete="off" />
+          <p class="field-error" id="err-gen">Mohon isi nama tamu.</p>
+        </div>
+
+        <div class="field" id="field-base">
+          <label for="genBase">Base URL Website <span class="optional">(opsional)</span></label>
+          <input class="input" type="url" id="genBase" name="base" inputmode="url"
+                 placeholder="https://username.github.io/wedding-invitation/" />
+          <p class="field-error" id="err-base">Format URL tidak valid.</p>
+          <p class="form-note" style="text-align:left;margin-top:.45rem">
+            Kosongkan untuk memakai URL halaman ini secara otomatis.
+          </p>
+        </div>
+
+        <div class="stack-sm mt-md" style="justify-content:flex-start">
+          <button type="submit" class="btn">
+            <svg width="15" height="15" aria-hidden="true"><use href="#i-link"/></svg>
+            <span>Generate Link</span>
+          </button>
+          <button type="reset" class="btn btn--ghost btn--sm" id="genReset">Reset</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Hasil -->
+    <section class="gen__result" id="genResult" hidden aria-live="polite">
+      <div class="panel gen__panel">
+        <span class="bank-card__bank">
+          <svg width="14" height="14" aria-hidden="true"><use href="#i-check"/></svg>
+          Link Siap Dibagikan
+        </span>
+
+        <p class="gen__label">Preview Link</p>
+        <div class="gen__preview" id="linkPreview" tabindex="0"></div>
+
+        <div class="gen__actions">
+          <button type="button" class="btn btn--ghost" id="copyLink">
+            <svg width="15" height="15" aria-hidden="true"><use href="#i-copy"/></svg>
+            <span class="btn-label">Copy Link</span>
+          </button>
+          <a class="btn btn--gold" id="shareWa" href="#" target="_blank" rel="noopener noreferrer">
+            <svg width="16" height="16" aria-hidden="true"><use href="#i-whatsapp"/></svg>
+            <span>Share WhatsApp</span>
+          </a>
+          <a class="btn btn--ghost" id="openLink" href="#" target="_blank" rel="noopener noreferrer">
+            <svg width="14" height="14" aria-hidden="true"><use href="#i-external"/></svg>
+            <span>Buka</span>
+          </a>
+        </div>
+
+        <div class="gen__msg">
+          <p class="gen__label">Preview Pesan WhatsApp</p>
+          <pre class="gen__wa" id="waPreview"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Riwayat -->
+    <section class="gen__history" id="genHistory" hidden>
+      <div class="panel gen__panel">
+        <div class="gen__history-head">
+          <h2 class="title title--sm">Tamu Terakhir Dibuat</h2>
+          <button type="button" class="btn btn--ghost btn--sm" id="clearHistory">Hapus</button>
+        </div>
+        <ul class="gen__list" id="historyList"></ul>
+        <p class="form-note" style="text-align:left">
+          Tersimpan di browser ini saja, tidak dikirim ke server.
+        </p>
+      </div>
+    </section>
+
+    <p class="gen__foot">
+      Generator ini hanya membuat link personal — tidak membuat data RSVP atau
+      ucapan secara otomatis.
+    </p>
+  </main>
+
+  <!-- Icons -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true" focusable="false">
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m4.5 12.5 5 5 10-11"/>
+    </symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="12" height="12" rx="2.5"/>
+      <path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H5.5A2.5 2.5 0 0 0 3 5.5v7A2.5 2.5 0 0 0 5.5 15"/>
+    </symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/>
+      <path d="M14 10.5a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/>
+    </symbol>
+    <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 4h6v6M20 4l-8.5 8.5M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>
+    </symbol>
+    <symbol id="i-whatsapp" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12.04 2C6.6 2 2.2 6.4 2.2 11.84c0 1.74.46 3.44 1.32 4.94L2 22l5.36-1.4a9.84 9.84 0 0 0 4.68 1.19h.01c5.43 0 9.84-4.4 9.84-9.84C21.89 6.4 17.47 2 12.04 2Zm0 17.96h-.01a8.2 8.2 0 0 1-4.16-1.14l-.3-.18-3.1.81.83-3.02-.2-.31a8.13 8.13 0 0 1-1.25-4.28c0-4.51 3.68-8.18 8.2-8.18 2.18 0 4.24.85 5.79 2.4a8.13 8.13 0 0 1 2.4 5.79c-.01 4.51-3.68 8.17-8.2 8.17Zm4.5-6.12c-.25-.12-1.46-.72-1.69-.8-.23-.09-.39-.13-.56.12-.16.25-.64.8-.78.97-.14.16-.29.18-.54.06a6.66 6.66 0 0 1-1.96-1.21 7.4 7.4 0 0 1-1.36-1.69c-.14-.25-.02-.38.11-.5.11-.12.25-.29.37-.43.12-.14.16-.25.25-.41.08-.16.04-.31-.03-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.42.06-.64.31-.22.25-.84.82-.84 2 0 1.18.86 2.32.98 2.48.12.16 1.69 2.58 4.1 3.62.57.25 1.02.39 1.37.5.58.19 1.1.16 1.52.1.46-.07 1.46-.6 1.67-1.17.2-.58.2-1.07.14-1.17-.06-.11-.22-.17-.47-.29Z"/>
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 20s-8-4.9-8-10a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.1-8 10-8 10Z"/>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>
+    </symbol>
+  </svg>
+
+  <div class="toast-stack" id="toastStack" role="status" aria-live="polite"></div>
+
+  <script type="module" src="assets/js/generator.js"></script>
+</body>
+</html>
