@@ -7,7 +7,8 @@
 import { initGuestbook } from "./guestbook.js";
 
 /* ---------- 1. Konfigurasi acara ---------- */
-const AKAD_DATE = new Date("2026-12-25T08:00:00+07:00");
+// Acara utama undangan ini adalah resepsi; countdown diarahkan ke sana.
+const MAIN_EVENT_DATE = new Date("2026-12-27T10:00:00+07:00");
 
 /* ---------- 2. Util ---------- */
 const $  = (sel, root = document) => root.querySelector(sel);
@@ -146,7 +147,7 @@ function setupCountdown() {
   let timer = null;
 
   const render = () => {
-    const diff = AKAD_DATE.getTime() - Date.now();
+    const diff = MAIN_EVENT_DATE.getTime() - Date.now();
 
     if (diff <= 0) {
       fields.days.textContent = "00";
@@ -404,7 +405,8 @@ function startMusic() {
 }
 
 /* ---------- 10. Simpan tanggal & bagikan ---------- */
-const VENUE = "Saung Engkong, Jl. A. Damyati No.11, Sukarasa, Tangerang";
+const VENUE_RESEPSI = "Saung Engkong, Jl. A. Damyati No.11, Sukarasa, Tangerang";
+const VENUE_AKAD = "Kediaman Mempelai Wanita, Tangerang";
 
 /** Format tanggal ke UTC iCalendar (WIB = UTC+7) — tanpa perlu VTIMEZONE. */
 function icsUtc(y, m, d, hh = 0, mm = 0) {
@@ -422,18 +424,20 @@ function buildIcs() {
   const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
   const events = [
     {
-      uid: "akad-khoirunnisa-berly@wedding",
-      summary: "Akad Nikah — Khoirunnisa & Berly",
-      start: icsUtc(2026, 12, 25, 8, 0),
-      end: icsUtc(2026, 12, 25, 10, 0),
-      desc: "Ijab qabul pernikahan Khoirunnisa & Berly Evansyah.",
-    },
-    {
       uid: "resepsi-khoirunnisa-berly@wedding",
       summary: "Resepsi — Khoirunnisa & Berly",
       start: icsUtc(2026, 12, 27, 10, 0),
       end: icsUtc(2026, 12, 27, 13, 0),
-      desc: "Walimatul 'ursy Khoirunnisa & Berly Evansyah.",
+      desc: "Walimatul 'ursy Khoirunnisa & Berly Evansyah. Acara utama undangan ini.",
+      location: VENUE_RESEPSI,
+    },
+    {
+      uid: "akad-khoirunnisa-berly@wedding",
+      summary: "Akad Nikah — Khoirunnisa & Berly",
+      start: icsUtc(2026, 12, 25, 8, 0),
+      end: icsUtc(2026, 12, 25, 10, 0),
+      desc: "Ijab qabul pernikahan Khoirunnisa & Berly Evansyah, di kediaman mempelai wanita.",
+      location: VENUE_AKAD,
     },
   ];
 
@@ -447,7 +451,7 @@ function buildIcs() {
       `DTEND:${e.end}`,
       `SUMMARY:${icsText(e.summary)}`,
       `DESCRIPTION:${icsText(e.desc)}`,
-      `LOCATION:${icsText(VENUE)}`,
+      `LOCATION:${icsText(e.location)}`,
       "END:VEVENT"
     );
   });
@@ -482,7 +486,7 @@ function setupEventActions() {
     shareBtn.addEventListener("click", async () => {
       const data = {
         title: "Khoirunnisa & Berly — The Wedding",
-        text: "Undangan pernikahan Khoirunnisa & Berly — 25 Desember 2026 di Saung Engkong, Tangerang.",
+        text: "Undangan resepsi pernikahan Khoirunnisa & Berly — Minggu, 27 Desember 2026 di Saung Engkong, Tangerang.",
         url: window.location.href,
       };
 

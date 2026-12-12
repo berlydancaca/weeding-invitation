@@ -1,12 +1,14 @@
 # Undangan Pernikahan — Khoirunnisa &amp; Berly
 
 Website undangan pernikahan digital (statis) untuk **Khoirunnisa "Caca"** dan
-**Berly Evansyah**. Dibuat tanpa backend, tanpa framework, dan **tanpa satu pun
-file gambar** — semua ornamen, monogram, dan ikon adalah SVG/CSS inline.
+**Berly Evansyah**. Dibuat tanpa backend dan tanpa framework. Ornamen dan ikon
+memakai SVG/CSS inline; satu-satunya file gambar adalah dua foto mempelai di
+`assets/image/`.
 
-- **Akad Nikah** — Jumat, 25 Desember 2026, 08.00 WIB
-- **Resepsi** — Minggu, 27 Desember 2026, 10.00–13.00 WIB
-- **Lokasi** — Saung Engkong, Jl. A. Damyati No.11, Sukarasa, Tangerang
+- **Resepsi (acara utama)** — Minggu, 27 Desember 2026, 10.00–13.00 WIB,
+  di Saung Engkong, Jl. A. Damyati No.11, Sukarasa, Tangerang
+- **Akad Nikah** — Jumat, 25 Desember 2026, 08.00 WIB, di kediaman mempelai
+  wanita (alamat tidak dipublikasikan pada undangan ini)
 
 ---
 
@@ -20,6 +22,9 @@ weeding-invitation/
 └── assets/
     ├── css/
     │   └── style.css        # Design system + semua styling
+    ├── image/
+    │   ├── photo_perempuan.jpeg  # Foto mempelai wanita
+    │   └── photo_lelaki.jpeg     # Foto mempelai pria
     └── js/
         ├── main.js          # Cover, countdown, nav, copy rekening, progress, musik
         ├── guestbook.js     # Form RSVP + daftar ucapan realtime
@@ -89,9 +94,9 @@ Lalu buka <http://localhost:8765/>.
    yang dihasilkan. Generator otomatis mendeteksi base URL halaman (termasuk
    sub-folder GitHub Pages), jadi tidak perlu diisi manual.
 
-> **Tanpa gambar** berarti tidak ada `og:image`. Pratinjau WhatsApp akan
-> menampilkan judul + deskripsi teks. Bila nanti ingin pratinjau bergambar,
-> tambahkan file gambar dan satu tag `<meta property="og:image" ...>`.
+> **Pratinjau tautan** belum memakai `og:image`. Pratinjau WhatsApp akan
+> menampilkan judul + deskripsi teks. Bila ingin pratinjau bergambar,
+> tambahkan satu tag `<meta property="og:image" ...>` (lihat bagian 6).
 
 ---
 
@@ -210,26 +215,28 @@ Anda. `WISHES_PATH` (`"wedding/wishes"`) bisa diubah bila ingin nama path lain
 
 ---
 
-## 6. Soal "Tanpa Gambar" (Monogram &amp; Ornamen)
+## 6. Foto Mempelai &amp; Ornamen
 
-Undangan ini sengaja tidak memakai satu pun file foto/ilustrasi:
+Foto mempelai kini dipakai pada kartu `#mempelai`:
 
-- **Monogram mempelai** (`KN`, `BE`) dibuat dari teks di dalam lingkaran CSS.
-  Ganti inisialnya di `index.html`:
+- **Foto mempelai wanita** — `assets/image/photo_perempuan.jpeg`
+- **Foto mempelai pria** — `assets/image/photo_lelaki.jpeg`
 
-  ```html
-  <div class="monogram" aria-hidden="true"><span>KN</span></div>
-  ```
+Markup tiap foto berada di dalam `.person`, dibungkus `<figure class="person__photo">`
+dengan `loading="lazy"`, `decoding="async"`, dan `alt` yang bermakna. Rasio
+bingkai 3:4 dengan `object-fit: cover` — cukup ganti file gambarnya dengan
+nama yang sama bila ingin memperbarui foto.
+
+Sisanya tetap tanpa file gambar:
 
 - **Ornamen bunga** adalah `<svg>` inline (lihat sprite ikon di awal
   `index.html`).
 - **Tekstur kertas** adalah gradien radial CSS (`.grain`).
 - **Favicon** adalah SVG `data:` URI di `<head>`.
 
-Kalau nanti ingin memakai foto asli, tambahkan elemen `<img>` di dalam
-`.person` (di atas `.monogram`), set `loading="lazy"`, `decoding="async"`,
-serta `alt` yang bermakna — dan jangan lupa tambahkan `og:image` untuk
-pratinjau WhatsApp.
+> Pratinjau WhatsApp belum memakai `og:image`. Bila ingin pratinjau
+> bergambar, tambahkan satu tag `<meta property="og:image" ...>` yang
+> menunjuk ke salah satu file foto di atas (disarankan gambar persegi/landscape).
 
 ---
 
@@ -271,7 +278,7 @@ Field *Base URL* di halaman generator juga bisa diisi manual per-sesi.
 | Yang ingin diubah | Lokasi |
 |---|---|
 | Nama, tanggal, teks undangan | `index.html` |
-| Tanggal target countdown | `assets/js/main.js` → `AKAD_DATE` |
+| Tanggal target countdown | `assets/js/main.js` → `MAIN_EVENT_DATE` (resepsi) |
 | Warna & radius (design token) | `assets/css/style.css` → `:root` |
 | Nomor rekening & nama pemilik | `index.html` → `.bank-card` (`data-copy-account`, `data-account`) |
 | Template pesan WhatsApp | `assets/js/generator.js` → `buildWaMessage()` |
@@ -283,7 +290,8 @@ Field *Base URL* di halaman generator juga bisa diisi manual per-sesi.
 ### Tombol *Simpan Tanggal* & *Bagikan Undangan*
 
 - **Simpan Tanggal** mengunduh file `khoirunnisa-berly.ics` berisi dua agenda
-  (Akad Nikah & Resepsi). Di Android/iOS file ini bisa langsung dibuka ke
+  (Resepsi terlebih dahulu, lalu Akad Nikah, masing-masing dengan lokasinya
+  sendiri). Di Android/iOS file ini bisa langsung dibuka ke
   Google Calendar atau Apple Calendar. Zona waktu dikirim dalam UTC (08.00 WIB
   = 01.00Z) supaya tidak perlu blok `VTIMEZONE` dan tetap tepat di semua
   aplikasi kalender.

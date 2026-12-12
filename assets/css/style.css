@@ -551,6 +551,15 @@ main { position: relative; z-index: 2; }
   flex: none;
 }
 
+.cover__event {
+  margin-top: clamp(16px, 3vw, 26px);
+  font-size: clamp(.58rem, .55rem + .14vw, .68rem);
+  letter-spacing: .34em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.cover__event + .cover__date { margin-top: .55rem; }
+
 .cover__note {
   max-width: 40ch;
   margin: clamp(16px, 3.4vw, 26px) auto 0;
@@ -723,6 +732,36 @@ main { position: relative; z-index: 2; }
   pointer-events: none;
 }
 
+/* Foto mempelai — portrait 3:4, dibingkai lembut agar menyatu dengan tema */
+.person__photo {
+  position: relative;
+  width: clamp(148px, 42vw, 196px);
+  margin: 0 auto clamp(16px, 2.6vw, 22px);
+  aspect-ratio: 3 / 4;
+  padding: 6px;
+  border-radius: calc(var(--radius-lg) + 6px);
+  background: linear-gradient(160deg, rgba(255,255,255,.95), var(--beige));
+  border: 1px solid rgba(191, 163, 108, .4);
+  box-shadow: var(--shadow-sm);
+}
+.person__photo::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(191, 163, 108, .22);
+  pointer-events: none;
+}
+.person__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  border-radius: var(--radius-lg);
+  filter: saturate(.94) contrast(1.02);
+}
+
 .monogram {
   position: relative;
   width: clamp(88px, 20vw, 108px);
@@ -870,6 +909,46 @@ main { position: relative; z-index: 2; }
   color: rgba(191, 163, 108, .22);
   pointer-events: none;
 }
+/* Penegas: acara utama adalah resepsi */
+.event-notice {
+  max-width: 62ch;
+  margin: clamp(18px, 3vw, 26px) 0 0;
+  padding: clamp(14px, 2.2vw, 18px) clamp(16px, 2.6vw, 22px);
+  border-left: 2px solid var(--gold);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: rgba(251, 248, 240, .1);
+  font-size: clamp(.8rem, .76rem + .12vw, .88rem);
+  line-height: 1.8;
+  color: #DDE1D5;
+}
+.event-notice b { font-weight: 400; color: #FFFDF9; }
+
+/* Kartu resepsi — acara utama, dibedakan dari kartu akad */
+.event-card--primary {
+  border-color: rgba(191, 163, 108, .7);
+  box-shadow: 0 30px 60px -38px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(191, 163, 108, .3);
+}
+.event-card__badge {
+  align-self: flex-start;
+  margin-bottom: .8rem;
+  padding: .32rem .78rem;
+  border-radius: 999px;
+  background: var(--sage-deep);
+  font-size: .54rem;
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: #F7F3E9;
+}
+.event-card__note {
+  margin-top: clamp(14px, 2.4vw, 18px);
+  padding-top: clamp(12px, 2vw, 16px);
+  border-top: 1px dashed rgba(191, 163, 108, .34);
+  font-size: .74rem;
+  line-height: 1.75;
+  color: var(--muted);
+  font-style: italic;
+}
+
 .event-card__sub {
   font-size: .62rem;
   letter-spacing: .3em;
@@ -1001,6 +1080,14 @@ main { position: relative; z-index: 2; }
   color: var(--muted);
 }
 .address-box__sched b { font-weight: 400; color: var(--sage-deep); }
+.address-box__sched .address-box__sched-note {
+  display: block;
+  margin-top: .35rem;
+  font-size: .68rem;
+  line-height: 1.6;
+  color: var(--muted);
+  font-style: italic;
+}
 
 .address-box__link {
   display: inline-flex;
