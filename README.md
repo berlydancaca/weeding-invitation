@@ -19,6 +19,8 @@ weeding-invitation/
 ├── index.html              # Halaman undangan utama
 ├── generator.html          # Admin tool: pembuat link personal
 ├── README.md
+├── supabase/
+│   └── schema.sql         # Grant + RLS + realtime untuk tabel kehadiran
 └── assets/
     ├── css/
     │   └── style.css        # Design system + semua styling
@@ -28,7 +30,7 @@ weeding-invitation/
     └── js/
         ├── main.js          # Cover, countdown, nav, copy rekening, progress, musik
         ├── guestbook.js     # Form RSVP + daftar ucapan realtime
-        ├── firebase.js      # Konfigurasi & helper Firebase Realtime Database
+        ├── supabase.js      # Koneksi & helper Supabase (tabel kehadiran)
         └── generator.js     # Logika generator link
 ```
 
@@ -39,7 +41,7 @@ weeding-invitation/
 | Markup | HTML5 semantik |
 | Styling | CSS custom (design token) + Tailwind Play CDN `3.4.17` |
 | Logika | Vanilla JavaScript ES Modules |
-| Data ucapan | Firebase Realtime Database (SDK modular v12.0.0) |
+| Data ucapan | Supabase (Postgres + Realtime, SDK JS v2 via ESM CDN) |
 | Font | Google Fonts — Cormorant Garamond, Jost, Amiri |
 | Peta | Google Maps Embed |
 
@@ -100,118 +102,82 @@ Lalu buka <http://localhost:8765/>.
 
 ---
 
-## 4. Firebase Realtime Database & Security Rules
+## 4. Supabase — Tabel & Kebijakan Akses
 
-### 4.1 Fakta penting tentang API Key
+Data ucapan disimpan di **Supabase** (Postgres) pada tabel `public.kehadiran`,
+dan halaman mendengarkan perubahan lewat **Supabase Realtime**.
 
-> **Firebase Web API Key BUKAN password dan bukan rahasia.**
-> Nilai itu hanya pengenal project dan memang aman dipublikasikan di kode
-> frontend. Siapa pun bisa melihatnya — itu normal.
+### 4.1 Fakta penting tentang Publishable Key
+
+> **`sb_publishable_...` bukan password dan aman dipublikasikan** di kode
+> frontend. Ia hanya mengidentifikasi project; proteksi data **sepenuhnya**
+> bergantung pada **RLS policy + GRANT** di database.
 >
-> Perlindungan data **sepenuhnya** bergantung pada **Realtime Database
-> Security Rules**. Tanpa rules yang benar, database bisa dibaca/ditulis
-> siapa saja yang tahu `databaseURL` — meskipun halamannya terlihat biasa.
+> **`sb_secret_...` adalah rahasia.** Jangan pernah menaruhnya di HTML/JS yang
+> dikirim ke browser, jangan di-commit, dan jangan dipakai di halaman statis.
+> Hanya untuk server/admin (mis. skrip moderasi lokal, Supabase CLI).
 
-Struktur data:
+Struktur tabel:
 
 ```
-wedding/
-└── wishes/
-    └── -Nxxxxxxxxxxxxxxxxxxx/     # push() key
-        ├── name:       "Pak Budi"
-        ├── attendance: "Hadir" | "Tidak Hadir"
-        ├── guestCount: 2
-        ├── message:    "Semoga sakinah..."
-        └── timestamp:  1800000000000   # serverTimestamp()
+public.kehadiran
+├── id           bigint identity   (PK)
+├── created_at   timestamptz       default now()
+├── nama         varchar           nama tamu
+├── kehadiran    varchar           'Hadir' | 'Tidak Hadir'
+├── jumlah_tamu  smallint          jumlah orang (0 bila tidak hadir)
+└── ucapan        text              doa/ucapan tamu
 ```
 
-### 4.2 Buka Firebase Console
+### 4.2 Jalankan SQL setup (sekali saja)
 
-1. <https://console.firebase.google.com/> → project **`weeding-invitation-7abc6`**
-2. **Build → Realtime Database → Rules**
-3. Ganti isi rules dengan konfigurasi berikut, lalu **Publish**.
+1. Buka <https://supabase.com/dashboard> → project **`dyvwdjhlbaqsjghktscm`**
+2. **SQL Editor → New query**
+3. Salin seluruh isi `supabase/schema.sql`, lalu **Run**
 
-### 4.3 Contoh Security Rules (produksi)
+Tanpa langkah ini, browser akan mendapat error `permission denied for table
+kehadiran` (grant belum diberikan) atau insert ditolak (RLS tanpa policy).
 
-```json
-{
-  "rules": {
-    "wedding": {
-      "wishes": {
-        /* Wajib agar query orderByChild("timestamp") + limitToLast
-           tidak ditolak dengan error "Index not defined". */
-        ".indexOn": ["timestamp"],
+Skrip tersebut:
 
-        /* Publik boleh membaca daftar ucapan... */
-        ".read": true,
+- menambah kolom **`jumlah_tamu`** bila belum ada,
+- memberi **GRANT** `select, insert` untuk role `anon`/`authenticated`,
+- mengaktifkan **RLS** dengan policy: publik hanya boleh baca + tambah,
+- mengaktifkan **Realtime** untuk tabel tersebut.
 
-        /* ...tetapi hanya boleh MENAMBAH entri baru (push), bukan
-           menimpa/menghapus entri yang sudah ada. */
-        ".write": false,
+### 4.3 Aturan yang diterapkan (setara rules server-side)
 
-        "$wishId": {
-          ".write": "!data.exists() && newData.exists()",
+- **Anti-spam modifikasi** — tamu hanya bisa `INSERT`. Tidak ada policy
+  `UPDATE`/`DELETE` untuk `anon`, jadi ucapan lama tidak bisa diubah/dihapus.
+- **Validasi di database** — panjang nama 2–60, `kehadiran` harus `Hadir`/`Tidak
+  Hadir`, `jumlah_tamu` 0–10 (0 bila tidak hadir), ucapan maks. 500 karakter.
+  Request manual lewat `curl` pun ikut ditolak.
+- **Moderasi admin** — gunakan `service_role`/secret key dari lokal (mis.
+  Supabase SQL Editor: `delete from public.kehadiran where id = 123;`).
 
-          ".validate": "newData.hasChildren(['name','attendance','guestCount','message','timestamp'])",
+### 4.4 Yang tidak boleh dilakukan
 
-          "name": {
-            ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 60"
-          },
-          "attendance": {
-            ".validate": "newData.isString() && (newData.val() === 'Hadir' || newData.val() === 'Tidak Hadir')"
-          },
-          "guestCount": {
-            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10 && newData.val() === Math.floor(newData.val())"
-          },
-          "message": {
-            ".validate": "newData.isString() && newData.val().length <= 500"
-          },
-          "timestamp": {
-            ".validate": "newData.isNumber() && newData.val() > 0"
-          },
-          "$other": { ".validate": false }
-        }
-      }
-    },
-
-    /* Selain path di atas: tolak semua. */
-    "$other": { ".read": false, ".write": false }
-  }
-}
-```
-
-Yang dicakup rules di atas:
-
-- **Anti-spam modifikasi** — tamu baru hanya bisa `push` (append). Tidak bisa
-  mengedit atau menghapus ucapan yang sudah ada.
-- **Validasi tipe & panjang** di sisi server, bukan hanya di JS — jadi
-  request manual lewat `curl` pun ikut ditolak.
-- **Field liar ditolak** lewat `"$other": { ".validate": false }`.
-- **`.indexOn`** wajib ada agar query Firestore/Firebase tidak error. Kode di
-  `firebase.js` tetap punya fallback (membaca seluruh data lalu memotong di
-  klien) bila index belum aktif — tetapi mengaktifkan index jauh lebih hemat.
-
-### 4.4 Siapa yang boleh menghapus ucapan spam?
-
-Dengan rules di atas, **tidak ada** klien yang bisa menghapus. Hapus manual
-lewat **Realtime Database → Data** di Firebase Console.
-
-### 4.5 Yang tidak boleh dilakukan
-
-- ❌ Jangan memakai mode `".read": true, ".write": true` di level root.
-- ❌ Jangan mengandalkan validasi frontend saja — selalu duplikasi di rules.
-- ❌ Jangan menyimpan data sensitif (NIK, alamat lengkap, no. telepon,
-  data rekening bertanda tangan, dsb.). Yang tersimpan hanyalah nama tamu,
-  status kehadiran, jumlah tamu, dan pesan ucapan.
+- ❌ Jangan memakai `sb_secret_...` di file frontend mana pun.
+- ❌ Jangan membuat policy `for all to anon using (true)` — itu membuka
+  edit/hapus untuk semua orang.
+- ❌ Jangan menyimpan data sensitif (NIK, alamat lengkap, no. telepon).
+  Yang tersimpan hanya nama, status kehadiran, jumlah tamu, dan ucapan.
 
 ---
 
-## 5. Mengganti Konfigurasi Firebase
+## 5. Mengganti Konfigurasi Supabase
 
-Edit `assets/js/firebase.js` bagian `firebaseConfig`. Cukup ganti nilai
-`databaseURL`, `projectId`, `apiKey`, dan kawan-kawan dengan milik project
-Anda. `WISHES_PATH` (`"wedding/wishes"`) bisa diubah bila ingin nama path lain
-— sesuaikan juga rules-nya.
+Semua ada di `assets/js/supabase.js`:
+
+```js
+export const SUPABASE_URL = "https://<project-ref>.supabase.co";
+export const SUPABASE_KEY = "sb_publishable_...";   // HANYA publishable key
+export const TABLE = "kehadiran";
+```
+
+Saat migrasi ke project lain: ganti `SUPABASE_URL` + `SUPABASE_KEY`, lalu
+jalankan `supabase/schema.sql` di project baru tersebut. Bila nama tabel/kolom
+berbeda, sesuaikan `TABLE`, `COLUMNS`, dan `mapRow()` di file yang sama.
 
 ---
 
@@ -324,7 +290,7 @@ const MUSIC_AUTOPLAY = true;
 - Seluruh animasi dihormati oleh `prefers-reduced-motion`.
 - Countdown berhenti saat tab tidak aktif (hemat baterai), dan setelah acara
   lewat menampilkan pesan doa, bukan angka negatif.
-- Peta memakai `loading="lazy"`; Firebase diimpor dinamis sehingga kegagalan
+- Peta memakai `loading="lazy"`; Supabase diimpor dinamis sehingga kegagalan
   jaringan tidak memblokir tampilan undangan.
 - Form mencegah submit ganda, punya status loading, cooldown 60 detik, dan
   semua pesan tamu di-escape sebelum dirender (anti-XSS).

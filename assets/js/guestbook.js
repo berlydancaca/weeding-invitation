@@ -250,7 +250,7 @@ export function initGuestbook({ showToast, escapeHtml }) {
     setLoading(true);
 
     try {
-      const { submitWish } = await import("./firebase.js");
+      const { submitWish } = await import("./supabase.js");
       await submitWish({
         name,
         attendance,
@@ -266,8 +266,10 @@ export function initGuestbook({ showToast, escapeHtml }) {
     } catch (err) {
       console.error("[RSVP] gagal menyimpan:", err);
       const msg =
-        err?.code === "PERMISSION_DENIED"
+        err?.code === "PERMISSION_DENIED" || err?.code === "42501"
           ? "Ucapan gagal dikirim. Silakan coba lagi nanti."
+          : err?.code === "SCHEMA_MISSING"
+          ? "Database belum disiapkan. Jalankan supabase/schema.sql di Supabase."
           : "Koneksi bermasalah. Periksa internet Anda lalu coba lagi.";
       showToast(msg, "error", 4200);
     } finally {
@@ -278,7 +280,7 @@ export function initGuestbook({ showToast, escapeHtml }) {
   /* ---------- Realtime listener ---------- */
   loadingState();
 
-  import("./firebase.js")
+  import("./supabase.js")
     .then(({ subscribeWishes }) => {
       const unsubscribe = subscribeWishes(
         (items) => renderAll(items),
@@ -294,7 +296,7 @@ export function initGuestbook({ showToast, escapeHtml }) {
       window.addEventListener("pagehide", () => unsubscribe?.(), { once: true });
     })
     .catch((err) => {
-      console.error("[Guestbook] modul Firebase gagal dimuat:", err);
+      console.error("[Guestbook] modul Supabase gagal dimuat:", err);
       wishesEl.innerHTML = `
         <div class="wishes__empty">
           <p>Layanan ucapan sedang tidak tersedia.<br />
