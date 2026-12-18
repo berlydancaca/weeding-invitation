@@ -310,7 +310,7 @@ function setupCopyButtons() {
 }
 
 /* ---------- 9. Musik latar ---------- */
-const MUSIC_SRC = "assets/lagu-westlife.m4a"; // file AAC/MP4 (.m4a)
+const MUSIC_SRC = "assets/Rizky-Febian-Lagu.mp3"; // file MP3
 // Musik otomatis diputar saat tombol "Buka Undangan" diklik.
 // Set ke false jika ingin tamu menekan tombol musik sendiri.
 const MUSIC_AUTOPLAY = true;

@@ -25,8 +25,8 @@ weeding-invitation/
     ├── css/
     │   └── style.css        # Design system + semua styling
     ├── image/
-    │   ├── photo_perempuan.jpeg  # Foto mempelai wanita
-    │   └── photo_lelaki.jpeg     # Foto mempelai pria
+    │   ├── Video-Giff-Wanita.mp4  # Video mempelai wanita
+    │   └── Video-Giff-Pria.mp4    # Video mempelai pria
     └── js/
         ├── main.js          # Cover, countdown, nav, copy rekening, progress, musik
         ├── guestbook.js     # Form RSVP + daftar ucapan realtime
@@ -183,15 +183,16 @@ berbeda, sesuaikan `TABLE`, `COLUMNS`, dan `mapRow()` di file yang sama.
 
 ## 6. Foto Mempelai &amp; Ornamen
 
-Foto mempelai kini dipakai pada kartu `#mempelai`:
+Mempelai kini ditampilkan sebagai video pendek (tanpa audio, seperti GIF)
+pada kartu `#mempelai`:
 
-- **Foto mempelai wanita** — `assets/image/photo_perempuan.jpeg`
-- **Foto mempelai pria** — `assets/image/photo_lelaki.jpeg`
+- **Video mempelai wanita** — `assets/image/Video-Giff-Wanita.mp4`
+- **Video mempelai pria** — `assets/image/Video-Giff-Pria.mp4`
 
-Markup tiap foto berada di dalam `.person`, dibungkus `<figure class="person__photo">`
-dengan `loading="lazy"`, `decoding="async"`, dan `alt` yang bermakna. Rasio
-bingkai 3:4 dengan `object-fit: cover` — cukup ganti file gambarnya dengan
-nama yang sama bila ingin memperbarui foto.
+Markup tiap video berada di dalam `.person`, dibungkus `<figure class="person__photo">`
+dengan `<video autoplay loop muted playsinline preload="metadata">` dan
+`aria-label` yang bermakna. Rasio bingkai 3:4 dengan `object-fit: cover` —
+cukup ganti file videonya dengan nama yang sama bila ingin memperbarui.
 
 Sisanya tetap tanpa file gambar:
 
@@ -267,10 +268,10 @@ Field *Base URL* di halaman generator juga bisa diisi manual per-sesi.
 
 ### Musik latar
 
-File lagu ada di `assets/lagu-westlife.m4a` (AAC) dan sudah terpasang:
+File lagu ada di `assets/Rizky-Febian-Lagu.mp3` dan sudah terpasang:
 
 ```js
-const MUSIC_SRC = "assets/lagu-westlife.m4a";
+const MUSIC_SRC = "assets/Rizky-Febian-Lagu.mp3";
 const MUSIC_AUTOPLAY = true;
 ```
 
